@@ -13,6 +13,7 @@ const authRoute       = require('./routes/authRoute');
 const categoriasRoute = require('./routes/categorias');
 const propietarioRoute = require('./routes/propietarioRoute');
 const usuarioRoute = require('./routes/usuarioRoute');
+const resenaRoute = require('./routes/resenaRoute');
 app.use('/uploads', express.static(path.join(__dirname, '../FrontEnd/public/uploads')));
 
 app.use('/lugar', lugarRoute);
@@ -23,6 +24,7 @@ app.use('/api/auth', authRoute);
 app.use('/api/categorias', categoriasRoute);
 app.use('/api/propietario', propietarioRoute);
 app.use('/api/usuarios', usuarioRoute);
+app.use('/api/resenas', resenaRoute);
 
 app.use(express.static(path.join(__dirname, '../FrontEnd')));
 
@@ -34,12 +36,14 @@ app.get('/publicar.html', (req, res) => res.sendFile(path.join(__dirname, '../Fr
 app.get('/pago.html', (req, res) => res.sendFile(path.join(__dirname, '../FrontEnd/pago.html')));
 app.get('/misReservas.html', (req, res) => res.sendFile(path.join(__dirname, '../FrontEnd/misReservas.html')));
 app.get('/misReservasCliente.html', (req, res) => res.sendFile(path.join(__dirname, '../FrontEnd/misReservasCliente.html')));
+app.get('/editarLugar.html', (req, res) =>res.sendFile(path.join(__dirname, '../FrontEnd/editarLugar.html')));
+app.get('/misLugares.html', (req, res) =>  res.sendFile(path.join(__dirname, '../FrontEnd/misLugares.html')));
 
 app.use((req, res) => {
   res.status(404).send('Ruta no encontrada');
 });
 
-const PORT = process.env.PORT || 3005;
+const PORT = process.env.PORT || 3004;
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);
 });

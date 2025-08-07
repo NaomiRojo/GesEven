@@ -29,10 +29,9 @@ module.exports = {
   crearLugar: async (req, res) => {
     try {
       const data = req.body;
-      if (req.files && req.files.length > 0) {
-        data.urls = req.files.map(f => `/uploads/lugares/${f.filename}`);
-      } else if (req.file) {
-        data.urls = [`/uploads/lugares/${req.file.filename}`];
+      if (req.file) {
+        const filePath = `/uploads/lugares/${req.file.filename}`;
+        data.url = filePath;
       }
       const nuevoId = await lugarModel.crearLugar(data);
       return res.json({ success: true, lugarId: nuevoId });
@@ -41,8 +40,6 @@ module.exports = {
       return res.status(500).json({ success: false, message: 'Error interno del servidor' });
     }
   },
-
-  // 🔧 Esta función faltaba y es la que causaba el error
   obtenerResenasLugar: async (req, res) => {
     try {
       const lugarId = req.params.id;
@@ -52,5 +49,48 @@ module.exports = {
       console.error('Error al obtener reseñas:', error);
       return res.status(500).json({ error: 'Error interno del servidor' });
     }
+  },
+  obtenerLugaresDelUsuario: async (req, res) => {
+  try {
+    const usuarioId = req.usuario.id;
+    const lugares = await lugarModel.obtenerLugaresDelUsuario(usuarioId);
+    return res.json(lugares);
+  } catch (error) {
+    console.error('Error al obtener lugares del usuario:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
   }
+},
+actualizarLugar: async (req, res) => {
+  try {
+    const id = req.params.id;
+    const data = req.body;
+
+    const actualizado = await lugarModel.actualizarLugar(id, data);
+
+    if (!actualizado) {
+      return res.status(404).json({ error: "Lugar no encontrado" });
+    }
+
+    return res.json({ success: true });
+  } catch (error) {
+    console.error('Error al actualizar lugar:', error);
+    return res.status(500).json({ error: 'Error al actualizar el lugar' });
+  }
+},
+eliminarLugar: async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    const eliminado = await lugarModel.eliminarLugar(id);
+    if (!eliminado) {
+      return res.status(404).json({ error: 'Lugar no encontrado o ya eliminado' });
+    }
+
+    return res.json({ success: true, message: 'Lugar eliminado correctamente' });
+  } catch (error) {
+    console.error('Error al eliminar lugar:', error);
+    return res.status(500).json({ error: 'Error al eliminar el lugar' });
+  }
+}
+
 };

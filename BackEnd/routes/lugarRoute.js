@@ -1,14 +1,16 @@
 const express = require('express');
 const router = express.Router();
 const lugarController = require('../controllers/lugarController');
-const upload = require('../middlewares/upload'); // asegúrate de que esta ruta es correcta
+const upload = require('../middlewares/upload');
+const authMiddleware = require('../middlewares/authMiddleware'); 
 
 router.get('/obtenerLugares', lugarController.obtenerLugares);
+router.get('/mios', authMiddleware, lugarController.obtenerLugaresDelUsuario);
+router.get('/:id/resenas', lugarController.obtenerResenasLugar); 
 router.get('/:id', lugarController.obtenerLugarPorId);
-router.get('/:id/resenas', lugarController.obtenerResenasLugar);
+router.put('/:id', authMiddleware, lugarController.actualizarLugar);
+router.delete('/:id', authMiddleware, lugarController.eliminarLugar);
 
-// Nuevo endpoint para crear lugar con subida de múltiples imágenes
-// Permitir hasta 20 imágenes por lugar
-router.post('/', upload.array('photos', 20), lugarController.crearLugar);
+router.post('/', upload.single('photos'), lugarController.crearLugar);
 
 module.exports = router;

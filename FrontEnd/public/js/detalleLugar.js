@@ -29,7 +29,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.location.href = "/";
   }
 
-  // Formulario de reseña
   const form = document.getElementById("formResena");
   if (form) {
     form.addEventListener("submit", async (e) => {
@@ -44,31 +43,32 @@ document.addEventListener("DOMContentLoaded", async () => {
       const comentario = document.getElementById("comentario").value.trim();
 
       if (!puntuacion || !comentario) {
-        alert("Completa ambos campos.");
+        mostrarModalAlerta("Completa ambos campos antes de enviar tu reseña.");
         return;
       }
 
-      const resp = await fetch(`${API_BASE}/${lugarId}/resena`, {
+      const resp = await fetch(`/api/resenas`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + token
         },
-        body: JSON.stringify({ puntuacion, comentario })
+        body: JSON.stringify({ puntuacion, comentario, lugar_id: lugarId })
       });
 
       if (resp.ok) {
         form.reset();
         await cargarResenas(lugarId);
       } else {
-        let err = "Error desconocido";
+        let mensajeError = "Error desconocido";
         try {
-          const json = await resp.json();
-          err = json.error || JSON.stringify(json);
+          const text = await resp.text();
+          const json = JSON.parse(text);
+          mensajeError = json.error || text;
         } catch {
-          err = await resp.text();
+          mensajeError = "No se pudo leer el error del servidor.";
         }
-        alert("Error: " + err);
+        mostrarModalAlerta(mensajeError);
       }
     });
   }
@@ -134,7 +134,7 @@ async function cargarResenas(lugarId) {
     const cont = document.createElement("div");
     cont.className = "border-b pb-4";
     cont.innerHTML = `
-      <div class="flex items-center gap-1">${generarEstrellasVisuales(r.puntuacion)}</div>
+      <div class="flex items-center gap-1 transition-transform duration-200 hover:scale-105">${generarEstrellasVisuales(r.puntuacion)}</div>
       <p class="mt-2 text-gray-700">${r.comentario}</p>
       <p class="mt-1 text-sm text-gray-500">— ${r.usuario}, ${new Date(r.fecha).toLocaleDateString()}</p>
     `;
@@ -148,10 +148,30 @@ function generarEstrellasVisuales(valor) {
   let html = "";
 
   for (let i = 0; i < full; i++) {
-    html += `<svg class='w-5 h-5 text-yellow-500' fill='currentColor' viewBox='0 0 20 20'><path d='M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.97a1 1 0 00.95.69h4.176c.969 0 1.371 1.24.588 1.81l-3.375 2.455a1 1 0 00-.364 1.118l1.286 3.97c.3.921-.755 1.688-1.538 1.118l-3.375-2.455a1 1 0 00-1.175 0l-3.375 2.455c-.783.57-1.838-.197-1.538-1.118l1.286-3.97a1 1 0 00-.364-1.118L2.049 9.397c-.783-.57-.38-1.81.588-1.81h4.176a1 1 0 00.95-.69l1.286-3.97z'/></svg>`;
+    html += `<svg class="w-6 h-6 text-yellow-400 inline-block transition-transform duration-200 hover:scale-125" fill="currentColor" viewBox="0 0 20 20">
+      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.97a1 1 0 00.95.69h4.176c.969 0 1.371 1.24.588 1.81l-3.375 2.455a1 1 0 00-.364 1.118l1.286 3.97c.3.921-.755 1.688-1.538 1.118l-3.375-2.455a1 1 0 00-1.175 0l-3.375 2.455c-.783.57-1.838-.197-1.538-1.118l1.286-3.97a1 1 0 00-.364-1.118L2.049 9.397c-.783-.57-.38-1.81.588-1.81h4.176a1 1 0 00.95-.69l1.286-3.97z" />
+    </svg>`;
   }
+
   if (half) {
-    html += `<svg class='w-5 h-5 text-yellow-500' fill='currentColor' viewBox='0 0 20 20'><path d='M9.049 2.927c.17-.522.961-.522 1.131 0l1.286 3.97a1 1 0 00.95.69h4.176c.488 0 .775.526.504.982l-3.375 2.455a1 1 0 00-.364 1.118l1.286 3.97c.17.522-.432.954-.867.636l-3.375-2.455a1 1 0 00-1.175 0l-3.375 2.455c-.435.318-1.037-.114-.867-.636l1.286-3.97a1 1 0 00-.364-1.118L2.049 9.397c-.271-.456.016-.982.504-.982h4.176a1 1 0 00.95-.69l1.286-3.97z'/></svg>`;
+    html += `<svg class="w-6 h-6 text-yellow-400 inline-block transition-transform duration-200 hover:scale-125" fill="currentColor" viewBox="0 0 20 20">
+      <path d="M9.049 2.927c.17-.522.961-.522 1.131 0l1.286 3.97a1 1 0 00.95.69h4.176c.488 0 .775.526.504.982l-3.375 2.455a1 1 0 00-.364 1.118l1.286 3.97c.17.522-.432.954-.867.636l-3.375-2.455a1 1 0 00-1.175 0l-3.375 2.455c-.435.318-1.037-.114-.867-.636l1.286-3.97a1 1 0 00-.364-1.118L2.049 9.397c-.271-.456.016-.982.504-.982h4.176a1 1 0 00.95-.69l1.286-3.97z" />
+    </svg>`;
   }
+
   return html;
+}
+
+function mostrarModalAlerta(mensaje) {
+  const modal = document.getElementById('modalAlerta');
+  const texto = document.getElementById('modalMensaje');
+  texto.textContent = mensaje;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function cerrarModalAlerta() {
+  const modal = document.getElementById('modalAlerta');
+  modal.classList.remove('flex');
+  modal.classList.add('hidden');
 }

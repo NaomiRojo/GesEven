@@ -1,7 +1,8 @@
 const jwt = require('jsonwebtoken');
-const db = require('../db'); 
+const DAO = require('../models/dao');
+const db = new DAO();
 
-const JWT_SECRET = process.env.JWT_SECRET || 'tu_clave_secreta_aqui';
+const JWT_SECRET = process.env.JWT_SECRET || 'CLAVESECRETA';
 
 module.exports = async (req, res, next) => {
   const authHeader = req.headers.authorization || '';
@@ -13,16 +14,16 @@ module.exports = async (req, res, next) => {
 
   try {
     const payload = jwt.verify(token, JWT_SECRET);
-    
-    const { rows } = await db.query('SELECT nombre FROM "Usuario" WHERE id = $1', [payload.id]);
-    if (!rows.length) {
+
+    const resultado = await db.consultar('SELECT nombre FROM "usuario" WHERE id = $1', [payload.id]);
+    if (!resultado.length) {
       return res.status(401).json({ error: 'Usuario no encontrado.' });
     }
 
     req.user = {
       id: payload.id,
       email: payload.email,
-      nombre: rows[0].nombre 
+      nombre: resultado[0].nombre
     };
 
     next();
